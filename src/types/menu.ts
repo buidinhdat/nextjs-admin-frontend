@@ -4,13 +4,9 @@ export interface MenuItem {
     path: string;
     icon?: string;
     permissionCode: string;
-    isRender: boolean;
+    isRender: number;
     menuType: string;
-    new?: boolean;
-    pro?: boolean;
+    isNewFeature?: boolean;
+    isPro?: boolean;
     children?: MenuItem[];
-}
-
-export interface DataGetMenu {
-    appCode: string
 }

@@ -1,10 +1,11 @@
-import {adminHttp} from "./http/admin.http"
-import {MenuItem, DataGetMenu} from "@/types/menu";
+import {MenuItem} from "@/types/menu";
+import {ResponseMsgDTO} from "@/types/response.msg.dto";
+import {authHttp} from "@/services/http/auth.http";
 
 
 export const MenuService = {
-    async getMenu(data: DataGetMenu): Promise<MenuItem[]> {
-        const res = await adminHttp.post("/api/admin/getMenus",data )
+    async getMenus(appCode: string): Promise<ResponseMsgDTO<MenuItem[]>[]> {
+        const res = await authHttp.get("/api/auth/users/getMenus?appCode=" + appCode );
         return res.data;
     },
 };

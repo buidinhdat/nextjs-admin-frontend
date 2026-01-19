@@ -1,4 +1,6 @@
 import { AxiosError, AxiosInstance } from "axios";
+import {notify} from "@/services/http/notification.service";
+import {ResponseMsgDTO} from "@/types/response.msg.dto";
 
 let isRefreshing = false;
 let refreshSubscribers: ((token: string) => void)[] = [];
@@ -34,9 +36,9 @@ export const setupErrorInterceptor = (http: AxiosInstance) => {
 
                     try {
                         // 1️⃣ Gọi refresh token
-                        const res = await http.post("/auth/refresh");
+                        const res = await http.get("/api/auth/public/refreshToken");
 
-                        const newAccessToken = res.data.accessToken;
+                        const newAccessToken = res.data.data.accessToken;
 
                         // 2️⃣ Lưu token mới
                         localStorage.setItem("access_token", newAccessToken);
@@ -60,6 +62,24 @@ export const setupErrorInterceptor = (http: AxiosInstance) => {
                         resolve(http(originalRequest));
                     });
                 });
+            }
+
+            if(error.response?.status === 500) {
+                //Thực hiện thông báo toast message
+                const axiosError = error as AxiosError<ResponseMsgDTO<any>>;
+                const resp = axiosError.response?.data;
+                if(resp?.resultCode) {
+                    notify({
+                        type: "error",
+                        message: `${resp?.resultCode} - ${resp?.resultMsg}`,
+                    });
+                }else{
+                    notify({
+                        type: "error",
+                        message: `Hệ thống gặp xự cố, vui lòng thử lại sau`,
+                    });
+                }
+
             }
 
             return Promise.reject(error);

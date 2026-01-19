@@ -3,9 +3,13 @@
 import { useSidebar } from "@/context/SidebarContext";
 import AppHeader from "@/layout/AppHeader";
 import Backdrop from "@/layout/Backdrop";
-import React from "react";
+import React, {useEffect, useState} from "react";
 import MenuSidebar from "@/layout/MenuSidebar";
 import {MenuItem} from "@/types/menu";
+import {useRouter} from "next/navigation";
+import { useMenuStore } from "@/stores/menu.store";
+import {useAuthStore} from "@/stores/auth.store";
+
 
 export default function AdminLayout({
   children,
@@ -13,128 +17,48 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   const { isExpanded, isHovered, isMobileOpen } = useSidebar();
-
-  // Dynamic class for main content margin based on sidebar state
+  const router = useRouter();
+  const appCode = process.env.NEXT_PUBLIC_APP_CODE ?? "ADMIN";
+  const loadMenus = useMenuStore((s) => s.loadMenus);
+  const { accessToken, hydrated, hydrate } = useAuthStore();
+  const loading = useMenuStore((s) => s.loading);
+  const loaded  = useMenuStore((s) => s.loaded);
+    // Dynamic class for main content margin based on sidebar state
   const mainContentMargin = isMobileOpen
     ? "ml-0"
     : isExpanded || isHovered
     ? "lg:ml-[290px]"
     : "lg:ml-[90px]";
-  let menus: MenuItem[] = []
-  menus = [
-      {
-          menuId: 1,
-          label: "Dashboard",
-          path: "/",
-          icon: "GridIcon",
-          permissionCode: "DASHBOARD",
-          isRender: true,
-          menuType: "F",
-          new: false,
-          pro: false
-      },
-      {
-          menuId: 2,
-          label: "Quản trị hệ thống",
-          path: "/",
-          icon: "PageIcon",
-          permissionCode: "SYSTEM_PAGE",
-          isRender: true,
-          menuType: "G",
-          new: false,
-          pro: false,
-          children: [
-              {
-                  menuId: 3,
-                  label: "Danh mục ứng dụng",
-                  path: "/application-management",
-                  icon: "BoxIcon",
-                  permissionCode: "APPLICATION_MANAGEMENT",
-                  isRender: true,
-                  menuType: "F",
-                  new: true,
-                  pro: false
-              },
-              {
-                  menuId: 4,
-                  label: "Quản lý chức năng hệ thống",
-                  path: "/menu-management",
-                  icon: "BoxIcon",
-                  permissionCode: "MENU-MANAGEMENT",
-                  isRender: true,
-                  menuType: "F",
-                  new: true,
-                  pro: true
-              },
-              {
-                  menuId: 5,
-                  label: "Quản lý Role",
-                  path: "/role-management",
-                  icon: "BoxIcon",
-                  permissionCode: "ROLE_CATALOG",
-                  isRender: true,
-                  menuType: "F",
-                  new: false,
-                  pro: false
-              },
-              {
-                  menuId: 6,
-                  label: "Quản lý User",
-                  path: "/user-management",
-                  icon: "BoxIcon",
-                  permissionCode: "USER_CATALOG",
-                  isRender: true,
-                  menuType: "F",
-                  new: false,
-                  pro: false
-              },
-              {
-                  menuId: 7,
-                  label: "Danh mục quyền",
-                  path: "/permission-management",
-                  icon: "BoxIcon",
-                  permissionCode: "PERMISSION_CATALOG",
-                  isRender: true,
-                  menuType: "F",
-                  new: false,
-                  pro: true
-              },
-              {
-                  menuId: 8,
-                  label: "Quản lý phân quyền",
-                  path: "/grant-permission-management",
-                  icon: "BoxIcon",
-                  permissionCode: "GRANT_PERMISSION_CATALOG",
-                  isRender: true,
-                  menuType: "F",
-                  new: true,
-                  pro: false
-              },
-          ]
-      },
-      {
-          menuId: 9,
-          label: "Báo cáo",
-          path: "/",
-          icon: "BoxIcon",
-          permissionCode: "REPORT_GROUP",
-          isRender: true,
-          menuType: "F",
-          new: false,
-          pro: false
-      },
+
+  //Kiểm tra đã login chưa
+    // hydrate auth (client-only)
+    useEffect(() => {
+        hydrate();
+    }, [hydrate]);
+
+    // auth guard + load menu
+    useEffect(() => {
+        if (!hydrated) return;
+
+        if (!accessToken) {
+            router.replace("/signin");
+            return;
+        }
+
+        loadMenus(appCode);
+    }, [hydrated, accessToken, loadMenus, router, appCode]);
 
 
-  ]
-
-
+    if (loading) {
+        return null; // hoặc spinner
+    }
 
   return (
     <div className="min-h-screen xl:flex">
       {/* Sidebar and Backdrop */}
       {/*<AppSidebar />*/}
 
-      <MenuSidebar menus={menus}></MenuSidebar>
+      <MenuSidebar></MenuSidebar>
       <Backdrop />
       {/* Main Content Area */}
       <div

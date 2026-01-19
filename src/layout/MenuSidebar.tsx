@@ -37,17 +37,21 @@ export const ICON_MAP: Record<string, ReactNode> = {
 
 
 
-import SidebarWidget from "./SidebarWidget";
 import {MenuItem} from "@/types/menu";
+import { useMenuStore } from "@/stores/menu.store";
 
 
 interface Props {
     menus: MenuItem[];
 }
 
-export default function MenuSidebar ({ menus }: Props)  {
+export default function MenuSidebar ()  {
     const { isExpanded, isMobileOpen, isHovered, setIsHovered } = useSidebar();
     const pathname = usePathname();
+
+    const menus = useMenuStore((s)=>s.menus);
+    const loading = useMenuStore((s)=>s.loading);
+
 
     const loadIcon= (icon: any)=>{
         if (icon) {
@@ -56,13 +60,17 @@ export default function MenuSidebar ({ menus }: Props)  {
         return ICON_MAP["BoxIcon"];
     }
 
+    if (loading){
+        return null;
+    }
+
     const renderMenuItems = (
         navItems= menus
     ) => (
         <ul className="flex flex-col gap-4">
             {navItems.map((nav, index) => (
                 <li key={nav.menuId}>
-                    {nav.children ? (
+                    {nav.children && nav.menuType==='G' ? (
                         <button
                             onClick={() => handleSubmenuToggle(index)}
                             className={`menu-item group  ${
@@ -146,7 +154,7 @@ export default function MenuSidebar ({ menus }: Props)  {
                                         >
                                             {subItem.label}
                                             <span className="flex items-center gap-1 ml-auto">
-                        {subItem.new && (
+                        {subItem.isNewFeature && (
                             <span
                                 className={`ml-auto ${
                                     isActive(subItem.path)
@@ -157,7 +165,7 @@ export default function MenuSidebar ({ menus }: Props)  {
                             new
                           </span>
                         )}
-                                                {subItem.pro && (
+                                                {subItem.isPro && (
                                                     <span
                                                         className={`ml-auto ${
                                                             isActive(subItem.path)

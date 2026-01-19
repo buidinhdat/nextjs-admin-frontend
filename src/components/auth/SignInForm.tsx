@@ -5,11 +5,63 @@ import Label from "@/components/form/Label";
 import Button from "@/components/ui/button/Button";
 import { ChevronLeftIcon, EyeCloseIcon, EyeIcon } from "@/icons";
 import Link from "next/link";
-import React, { useState } from "react";
+import { AuthService } from "@/services/auth.service";
 
+import React, { useState } from "react";
+import {useRouter} from "next/navigation";
+import {LoginRequestDto} from "@/types/login.dto";
+import {useAuthStore} from "@/stores/auth.store";
+import {getUserInfoByToken} from "@/utils/utils";
 export default function SignInForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [isChecked, setIsChecked] = useState(false);
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const router = useRouter();
+
+  const setAccessToken  = useAuthStore((s)=> s.setAccessToken);
+  const setUserLogin = useAuthStore((s)=> s.setUserLoginInfo);
+
+  const login = async (e: React.FormEvent) => {
+    e.preventDefault();
+    console.log("login user, pass", username,password);
+    setError(null);
+    if (!username || !password) {
+      setError("Vui lòng nhập đầy đủ tài khoản và mật khẩu");
+      return;
+    }
+    try {
+      setLoading(true);
+      const data: LoginRequestDto = {
+        username: username,
+        password: password,
+        tenantCode: "BUIDINHDAT"
+      }
+      const res = await AuthService.login(data);
+      // 1. Lưu token (client-side thuần)
+      localStorage.setItem("access_token", res.data.accessToken);
+      setAccessToken(res.data.accessToken);
+      setUserLogin(getUserInfoByToken(res.data.accessToken))
+      // 2. Redirect sau login
+      router.replace("/");
+
+    } catch (err: any) {
+      console.error("Login error", err);
+
+      setError(
+          err?.response?.data?.message ||
+          "Đăng nhập thất bại, vui lòng thử lại"
+      );
+    } finally {
+      setLoading(false);
+    }
+
+  }
+
+
   return (
     <div className="flex flex-col flex-1 lg:w-1/2 w-full">
       <div className="w-full max-w-md sm:pt-10 mx-auto mb-5">
@@ -18,17 +70,17 @@ export default function SignInForm() {
           className="inline-flex items-center text-sm text-gray-500 transition-colors hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
         >
           <ChevronLeftIcon />
-          Back to dashboard
+          Quay lại trang chủ
         </Link>
       </div>
       <div className="flex flex-col justify-center flex-1 w-full max-w-md mx-auto">
         <div>
           <div className="mb-5 sm:mb-8">
             <h1 className="mb-2 font-semibold text-gray-800 text-title-sm dark:text-white/90 sm:text-title-md">
-              Sign In
+              Đăng nhập
             </h1>
             <p className="text-sm text-gray-500 dark:text-gray-400">
-              Enter your email and password to sign in!
+              Nhập Tài khoản và mật khẩu để đăng nhập
             </p>
           </div>
           <div>
@@ -84,22 +136,26 @@ export default function SignInForm() {
                 </span>
               </div>
             </div>
-            <form>
+            <form onSubmit={login}>
               <div className="space-y-6">
                 <div>
                   <Label>
-                    Email <span className="text-error-500">*</span>{" "}
+                    Tên đăng nhập <span className="text-error-500">*</span>{" "}
                   </Label>
-                  <Input placeholder="info@gmail.com" type="email" />
+                  <Input placeholder="Tên đăng nhập" type="text" required={true}
+                         value={username}
+                         onChange={(e) => setUsername(e.target.value)} />
                 </div>
                 <div>
                   <Label>
-                    Password <span className="text-error-500">*</span>{" "}
+                    Mật khẩu <span className="text-error-500">*</span>{" "}
                   </Label>
                   <div className="relative">
                     <Input
-                      type={showPassword ? "text" : "password"}
-                      placeholder="Enter your password"
+                      type={showPassword ? "text" : "password"} required={true}
+                      placeholder="Nhập mật khẩu"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
                     />
                     <span
                       onClick={() => setShowPassword(!showPassword)}
@@ -117,19 +173,19 @@ export default function SignInForm() {
                   <div className="flex items-center gap-3">
                     <Checkbox checked={isChecked} onChange={setIsChecked} />
                     <span className="block font-normal text-gray-700 text-theme-sm dark:text-gray-400">
-                      Keep me logged in
+                      Lưu thông tin đăng nhập
                     </span>
                   </div>
                   <Link
                     href="/reset-password"
                     className="text-sm text-brand-500 hover:text-brand-600 dark:text-brand-400"
                   >
-                    Forgot password?
+                    Quên mật khẩu?
                   </Link>
                 </div>
                 <div>
-                  <Button className="w-full" size="sm">
-                    Sign in
+                  <Button className="w-full" size="sm" >
+                    Đăng nhập
                   </Button>
                 </div>
               </div>
@@ -137,12 +193,12 @@ export default function SignInForm() {
 
             <div className="mt-5">
               <p className="text-sm font-normal text-center text-gray-700 dark:text-gray-400 sm:text-start">
-                Don&apos;t have an account? {""}
+                Không có tài khoản? {""}
                 <Link
                   href="/signup"
                   className="text-brand-500 hover:text-brand-600 dark:text-brand-400"
                 >
-                  Sign Up
+                  Đăng ký
                 </Link>
               </p>
             </div>

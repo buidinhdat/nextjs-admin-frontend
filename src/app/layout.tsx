@@ -3,6 +3,9 @@ import './globals.css';
 import "flatpickr/dist/flatpickr.css";
 import { SidebarProvider } from '@/context/SidebarContext';
 import { ThemeProvider } from '@/context/ThemeContext';
+import "react-toastify/dist/ReactToastify.css";
+import {ToastContainer} from "react-toastify";
+import ToastListener from "@/components/toast/ToastListener";
 
 const outfit = Outfit({
   subsets: ["latin"],
@@ -18,6 +21,18 @@ export default function RootLayout({
       <body className={`${outfit.className} dark:bg-gray-900`}>
         <ThemeProvider>
           <SidebarProvider>{children}</SidebarProvider>
+          <ToastContainer
+              position="top-right"
+              autoClose={3000}
+              hideProgressBar={false}
+              newestOnTop
+              closeOnClick
+              pauseOnHover
+              draggable
+              theme="colored"
+          />
+
+          <ToastListener />
         </ThemeProvider>
       </body>
     </html>
