@@ -1,0 +1,130 @@
+/* =========================================================
+   PrimeReact Admin Overrides
+   Target: Admin Dashboard (Tailwind-like)
+   ========================================================= */
+
+@layer components {
+    body {
+        font-size: 0.875rem;
+    }
+
+    /* 1️⃣ Base font-size: đồng bộ Tailwind text-sm */
+    .p-component {
+        font-size: 0.875rem; /* 14px */
+        line-height: 1.25rem;
+    }
+
+    /* =========================================================
+       Card
+       ========================================================= */
+    .p-card {
+        border-radius: 0.75rem;
+    }
+
+    .p-card .p-card-body {
+        padding: 1rem;
+    }
+
+    /* =========================================================
+       Breadcrumb
+       ========================================================= */
+    .p-breadcrumb {
+        padding: 0.75rem 0;
+        background: transparent;
+        border: none;
+    }
+
+    .p-breadcrumb .p-breadcrumb-list li {
+        font-size: 0.875rem;
+    }
+
+    /* Dark mode breadcrumb */
+    .dark .p-breadcrumb {
+        color: rgba(255, 255, 255, 0.85);
+    }
+
+    /* =========================================================
+       DataTable
+       ========================================================= */
+    .p-datatable {
+        border-radius: 0.75rem;
+        overflow: hidden;
+    }
+
+    /* Header */
+    .p-datatable-thead > tr > th {
+        font-weight: 600;
+        font-size: 0.875rem;
+        padding: 0.75rem 0.75rem;
+        background-color: #f9fafb; /* gray-50 */
+        border-bottom: 1px solid #e5e7eb; /* gray-200 */
+    }
+
+    /* Body cell */
+    .p-datatable-tbody > tr > td {
+        padding: 0.75rem 0.75rem;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    /* Hover row */
+    .p-datatable-tbody > tr:hover {
+        background-color: #f8fafc;
+    }
+
+    /* Sort icon */
+    .p-sortable-column-icon {
+        font-size: 0.75rem;
+    }
+
+    /* =========================================================
+       Dark Mode - DataTable
+       ========================================================= */
+    .dark .p-datatable-thead > tr > th {
+        background-color: #020617; /* slate-950 */
+        color: rgba(255, 255, 255, 0.9);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .dark .p-datatable-tbody > tr > td {
+        color: rgba(255, 255, 255, 0.85);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .dark .p-datatable-tbody > tr:hover {
+        background-color: rgba(255, 255, 255, 0.03);
+    }
+
+    /* =========================================================
+       Buttons (nếu dùng)
+       ========================================================= */
+    .p-button {
+        font-size: 0.875rem;
+        padding: 0.5rem 0.75rem;
+        border-radius: 0.5rem;
+    }
+
+    /* =========================================================
+       Inputs
+       ========================================================= */
+    .p-inputtext {
+        font-size: 0.875rem;
+        padding: 0.5rem 0.75rem;
+        border-radius: 0.5rem;
+    }
+
+    /* =========================================================
+       Dropdown / Select
+       ========================================================= */
+    .p-dropdown {
+        font-size: 0.875rem;
+    }
+
+    /* =========================================================
+       Pagination
+       ========================================================= */
+    .p-paginator {
+        font-size: 0.875rem;
+        padding: 0.75rem;
+    }
+
+}

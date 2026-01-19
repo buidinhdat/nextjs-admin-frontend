@@ -24,10 +24,12 @@ export default function SignInForm() {
 
   const setAccessToken  = useAuthStore((s)=> s.setAccessToken);
   const setUserLogin = useAuthStore((s)=> s.setUserLoginInfo);
+  const tenantCode = process.env.NEXT_PUBLIC_TENANT_CODE??"BUIDINHDAT";
 
   const login = async (e: React.FormEvent) => {
     e.preventDefault();
     console.log("login user, pass", username,password);
+
     setError(null);
     if (!username || !password) {
       setError("Vui lòng nhập đầy đủ tài khoản và mật khẩu");
@@ -38,7 +40,7 @@ export default function SignInForm() {
       const data: LoginRequestDto = {
         username: username,
         password: password,
-        tenantCode: "BUIDINHDAT"
+        tenantCode: tenantCode
       }
       const res = await AuthService.login(data);
       // 1. Lưu token (client-side thuần)

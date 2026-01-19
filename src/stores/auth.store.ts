@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import {getUserNameByToken} from "@/utils/utils";
+import {getUserInfoByToken} from "@/utils/utils";
 import {UserLoginInfo} from "@/types/user.login.info";
 
 type AuthState = {
@@ -23,6 +23,8 @@ export const useAuthStore = create<AuthState>((set) => ({
             accessToken: token,
             hydrated: true,
         });
+        const userLoginInfo = getUserInfoByToken(token);
+        set( {userLoginInfo: userLoginInfo });
     },
     setAccessToken: accessToken => {
         set({ accessToken })

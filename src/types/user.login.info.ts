@@ -4,6 +4,6 @@ export interface UserLoginInfo{
     phone?: string;
     isSuperAdmin?: boolean;
     tenantId?: number;
-    username?: string;
+    userName?: string;
     userId?: number;
 }

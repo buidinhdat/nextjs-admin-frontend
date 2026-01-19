@@ -1,4 +1,4 @@
-import { AxiosError, AxiosInstance } from "axios";
+import {AxiosError, AxiosInstance} from "axios";
 import {notify} from "@/services/http/notification.service";
 import {ResponseMsgDTO} from "@/types/response.msg.dto";
 
@@ -31,49 +31,44 @@ export const setupErrorInterceptor = (http: AxiosInstance) => {
             ) {
                 originalRequest._retry = true;
 
-                if (!isRefreshing) {
-                    isRefreshing = true;
+                return new Promise((resolve, reject) => {
 
-                    try {
-                        // 1️⃣ Gọi refresh token
-                        const res = await http.get("/api/auth/public/refreshToken");
-
-                        const newAccessToken = res.data.data.accessToken;
-
-                        // 2️⃣ Lưu token mới
-                        localStorage.setItem("access_token", newAccessToken);
-
-                        // 3️⃣ Đánh thức các request đang chờ
-                        onRefreshed(newAccessToken);
-                    } catch (refreshError) {
-                        // Refresh token hết hạn → logout
-                        localStorage.removeItem("access_token");
-                        window.location.href = "/login";
-                        return Promise.reject(refreshError);
-                    } finally {
-                        isRefreshing = false;
-                    }
-                }
-
-                // 4️⃣ Các request khác đợi refresh xong
-                return new Promise((resolve) => {
                     addRefreshSubscriber((token: string) => {
                         originalRequest.headers.Authorization = `Bearer ${token}`;
                         resolve(http(originalRequest));
                     });
+
+                    if (!isRefreshing) {
+                        isRefreshing = true;
+
+                        http.get("/api/auth/public/refreshToken")
+                            .then((res) => {
+                                const newAccessToken = res.data.data.accessToken;
+                                localStorage.setItem("access_token", newAccessToken);
+                                onRefreshed(newAccessToken);
+                            })
+                            .catch((err) => {
+                                localStorage.removeItem("access_token");
+                                window.location.href = "/signin";
+                                reject(err);
+                            })
+                            .finally(() => {
+                                isRefreshing = false;
+                            });
+                    }
                 });
             }
 
-            if(error.response?.status === 500) {
+            if (error.response?.status === 500) {
                 //Thực hiện thông báo toast message
                 const axiosError = error as AxiosError<ResponseMsgDTO<any>>;
                 const resp = axiosError.response?.data;
-                if(resp?.resultCode) {
+                if (resp?.resultCode) {
                     notify({
                         type: "error",
                         message: `${resp?.resultCode} - ${resp?.resultMsg}`,
                     });
-                }else{
+                } else {
                     notify({
                         type: "error",
                         message: `Hệ thống gặp xự cố, vui lòng thử lại sau`,
